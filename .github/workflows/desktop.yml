@@ -1,0 +1,51 @@
+name: Windows app (build + test + screenshots)
+
+on:
+  push:
+    paths:
+      - 'desktop/**'
+      - 'config.example.xml'
+      - '.github/workflows/desktop.yml'
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Unit tests
+        run: dotnet test tests/AttenuatorConsole.Tests -c Release --logger "console;verbosity=normal"
+
+      - name: Publish single-file exe (win-x64, self-contained)
+        run: >
+          dotnet publish src/AttenuatorConsole -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
+          -o ../out/AttenuatorConsole
+
+      - name: Render screenshots (demo mode)
+        run: |
+          $p = Start-Process -FilePath ../out/AttenuatorConsole/AttenuatorConsole.exe -ArgumentList '--screenshot', "$PWD/../shots" -PassThru -Wait
+          Get-ChildItem ../shots
+          if (Test-Path ../shots/error.txt) { Get-Content ../shots/error.txt }
+          if (Test-Path ../shots/log-line1.txt) { Get-Content ../shots/log-line1.txt }
+          if ($p.ExitCode -ne 0) { throw "screenshot run failed: exit $($p.ExitCode)" }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AttenuatorConsole-Windows
+          path: out/AttenuatorConsole/

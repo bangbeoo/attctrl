@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- UI-independent logic: ACM protocol, command queue, device controller,
+       transports (serial + demo), XML config and EN/VI strings.
+       Cross-platform so it can be unit-tested anywhere. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AttenuatorConsole.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.IO.Ports" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AttenuatorConsole.Tests" />
+  </ItemGroup>
+
+</Project>

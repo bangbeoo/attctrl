@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <Version>0.7.0</Version>
+    <Product>Attenuator Console</Product>
+    <Company>attctrl</Company>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,28 @@
+<Window x:Class="AttenuatorConsole.Views.ProtocolWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="clr-namespace:AttenuatorConsole.Services"
+        Style="{StaticResource DialogWindow}"
+        Title="{Binding [protoTitle], Source={x:Static svc:Loc.Instance}}">
+  <Border Padding="20" Width="520">
+    <StackPanel>
+      <TextBlock Text="{Binding [protoNote], Source={x:Static svc:Loc.Instance}}" TextWrapping="Wrap" Foreground="{StaticResource Muted}"
+                 FontSize="11.5" Margin="0,0,0,12"/>
+      <Grid x:Name="Form">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="230"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+      </Grid>
+      <DockPanel Margin="0,18,0,0">
+        <Button DockPanel.Dock="Left" Content="{Binding [resetDef], Source={x:Static svc:Loc.Instance}}" Click="Reset_Click"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button Content="{Binding [cancel], Source={x:Static svc:Loc.Instance}}" IsCancel="True" MinWidth="90" Margin="0,0,8,0"
+                  HorizontalContentAlignment="Center"/>
+          <Button Style="{StaticResource Primary}" Content="{Binding [save], Source={x:Static svc:Loc.Instance}}" IsDefault="True" MinWidth="90"
+                  HorizontalContentAlignment="Center" Click="Save_Click"/>
+        </StackPanel>
+      </DockPanel>
+    </StackPanel>
+  </Border>
+</Window>
