@@ -130,6 +130,15 @@ public partial class App : Application
     {
         w.UpdateLayout();
         var root = (FrameworkElement)w.Content;
+        if (w is MainWindow)
+        {
+            // CI runners have a small screen: lay the content out at a typical 1600x940 client size.
+            root.Measure(new Size(1600, 940));
+            root.Arrange(new Rect(0, 0, 1600, 940));
+            root.UpdateLayout();
+            root.Measure(new Size(1600, 940));
+            root.Arrange(new Rect(0, 0, 1600, 940));
+        }
         double scale = 1.0;
         int pw = (int)Math.Ceiling(root.ActualWidth * scale), ph = (int)Math.Ceiling(root.ActualHeight * scale);
         var rtb = new RenderTargetBitmap(pw, ph, 96 * scale, 96 * scale, PixelFormats.Pbgra32);

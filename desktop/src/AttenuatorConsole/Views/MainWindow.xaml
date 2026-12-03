@@ -53,23 +53,51 @@
   </Window.InputBindings>
 
   <DockPanel>
-    <!-- ===== top bar ===== -->
-    <Border DockPanel.Dock="Top" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="12,8">
-      <DockPanel>
-        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+    <!-- ===== top bar (wraps to a second row on narrow screens) ===== -->
+    <Border DockPanel.Dock="Top" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="12,4">
+      <WrapPanel VerticalAlignment="Center">
+        <WrapPanel.Resources>
+          <Style TargetType="StackPanel">
+            <Setter Property="Orientation" Value="Horizontal"/>
+            <Setter Property="Margin" Value="0,4,18,4"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+          </Style>
+        </WrapPanel.Resources>
+        <StackPanel>
           <Image Source="/app.ico" Width="22" Height="22" Margin="0,0,8,0"/>
           <TextBlock Text="{Binding [appTitle], Source={x:Static svc:Loc.Instance}}" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
           <TextBlock Text="{Binding Clock}" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource Muted}" Margin="12,0,0,0"
                      VerticalAlignment="Center"/>
         </StackPanel>
 
-        <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
-          <TextBlock Text="{Binding FileLabel}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,10,0" MaxWidth="260"
+        <StackPanel>
+          <TextBlock Style="{StaticResource Label}" Text="{Binding [layout], Source={x:Static svc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+          <Border Style="{StaticResource SegBox}" Margin="0,0,12,0">
+            <StackPanel Orientation="Horizontal" Margin="0">
+              <RadioButton Style="{StaticResource Seg}" GroupName="layout" Content=" 1 " ToolTip="{Binding [fullscreen], Source={x:Static svc:Loc.Instance}}"
+                           IsChecked="{Binding Layout, Converter={StaticResource IntEq}, ConverterParameter=1}"/>
+              <RadioButton Style="{StaticResource Seg}" GroupName="layout" Content="1/2" IsChecked="{Binding Layout, Converter={StaticResource IntEq}, ConverterParameter=2}"/>
+              <RadioButton Style="{StaticResource Seg}" GroupName="layout" Content="1/3" IsChecked="{Binding Layout, Converter={StaticResource IntEq}, ConverterParameter=3}"/>
+              <RadioButton Style="{StaticResource Seg}" GroupName="layout" Content="1/4" IsChecked="{Binding Layout, Converter={StaticResource IntEq}, ConverterParameter=4}"/>
+            </StackPanel>
+          </Border>
+          <Button Content="{Binding [addDevice], Source={x:Static svc:Loc.Instance}}" Command="{Binding AddDeviceCommand}" Margin="0,0,12,0"/>
+          <CheckBox IsChecked="{Binding Demo}" Content="{Binding [demo], Source={x:Static svc:Loc.Instance}}" Margin="0,0,12,0"
+                    ToolTip="{Binding [demoTip], Source={x:Static svc:Loc.Instance}}"/>
+          <Border Style="{StaticResource SegBox}" ToolTip="{Binding [language], Source={x:Static svc:Loc.Instance}}">
+            <StackPanel Orientation="Horizontal" Margin="0">
+              <RadioButton Style="{StaticResource Seg}" GroupName="lang" Content="EN" IsChecked="{Binding Language, Converter={StaticResource StrEq}, ConverterParameter=en}"/>
+              <RadioButton Style="{StaticResource Seg}" GroupName="lang" Content="VI" IsChecked="{Binding Language, Converter={StaticResource StrEq}, ConverterParameter=vi}"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <StackPanel>
+          <TextBlock Text="{Binding FileLabel}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,10,0" MaxWidth="240"
                      TextTrimming="CharacterEllipsis" FontSize="12"/>
           <Button Content="{Binding [protocol], Source={x:Static svc:Loc.Instance}}" Command="{Binding ProtocolCommand}" Margin="0,0,6,0"
                   ToolTip="{Binding [protoTip], Source={x:Static svc:Loc.Instance}}"/>
-          <Button Content="{Binding [openXml], Source={x:Static svc:Loc.Instance}}" Command="{Binding OpenCommand}" Margin="0,0,6,0"
-                  ToolTip="Ctrl+O"/>
+          <Button Content="{Binding [openXml], Source={x:Static svc:Loc.Instance}}" Command="{Binding OpenCommand}" Margin="0,0,6,0" ToolTip="Ctrl+O"/>
           <Button Content="{Binding [saveXml], Source={x:Static svc:Loc.Instance}}" Command="{Binding SaveCommand}" Margin="0,0,6,0"
                   ToolTip="{Binding [saveTip], Source={x:Static svc:Loc.Instance}}"/>
           <Button Style="{StaticResource Primary}" Content="{Binding [connAll], Source={x:Static svc:Loc.Instance}}" Command="{Binding ConnectAllCommand}"
@@ -77,29 +105,8 @@
           <Button Content="{Binding [discAll], Source={x:Static svc:Loc.Instance}}" Command="{Binding DisconnectAllCommand}" Margin="0,0,6,0"/>
           <Button Style="{StaticResource Icon}" Content="⛶" Click="Fullscreen_Click" ToolTip="{Binding [fullscreen], Source={x:Static svc:Loc.Instance}}"
                   Height="32" Width="32"/>
-        </WrapPanel>
-
-        <WrapPanel VerticalAlignment="Center">
-          <TextBlock Style="{StaticResource Label}" Text="{Binding [layout], Source={x:Static svc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-          <Border Style="{StaticResource SegBox}" Margin="0,0,14,0" ToolTip="1 · 2 · 3 · 4">
-            <StackPanel Orientation="Horizontal">
-              <RadioButton Style="{StaticResource Seg}" GroupName="layout" Content="▮" IsChecked="{Binding Layout, Converter={StaticResource IntEq}, ConverterParameter=1}"/>
-              <RadioButton Style="{StaticResource Seg}" GroupName="layout" Content="▮▮" IsChecked="{Binding Layout, Converter={StaticResource IntEq}, ConverterParameter=2}"/>
-              <RadioButton Style="{StaticResource Seg}" GroupName="layout" Content="▮▮▮" IsChecked="{Binding Layout, Converter={StaticResource IntEq}, ConverterParameter=3}"/>
-              <RadioButton Style="{StaticResource Seg}" GroupName="layout" Content="▮▮▮▮" IsChecked="{Binding Layout, Converter={StaticResource IntEq}, ConverterParameter=4}"/>
-            </StackPanel>
-          </Border>
-          <Button Content="{Binding [addDevice], Source={x:Static svc:Loc.Instance}}" Command="{Binding AddDeviceCommand}" Margin="0,0,14,0"/>
-          <CheckBox IsChecked="{Binding Demo}" Content="{Binding [demo], Source={x:Static svc:Loc.Instance}}" Margin="0,0,14,0"
-                    ToolTip="{Binding [demoTip], Source={x:Static svc:Loc.Instance}}"/>
-          <Border Style="{StaticResource SegBox}" ToolTip="{Binding [language], Source={x:Static svc:Loc.Instance}}">
-            <StackPanel Orientation="Horizontal">
-              <RadioButton Style="{StaticResource Seg}" GroupName="lang" Content="EN" IsChecked="{Binding Language, Converter={StaticResource StrEq}, ConverterParameter=en}"/>
-              <RadioButton Style="{StaticResource Seg}" GroupName="lang" Content="VI" IsChecked="{Binding Language, Converter={StaticResource StrEq}, ConverterParameter=vi}"/>
-            </StackPanel>
-          </Border>
-        </WrapPanel>
-      </DockPanel>
+        </StackPanel>
+      </WrapPanel>
     </Border>
 
     <!-- ===== panels ===== -->
@@ -109,7 +116,7 @@
         <ItemsControl ItemsSource="{Binding Tiles}" Focusable="False">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
-              <ctl:TileGrid Columns="{Binding Layout}" MinRowHeight="640" Gap="10"/>
+              <ctl:TileGrid Columns="{Binding Layout}" MinRowHeight="840" Gap="10"/>
             </ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
         </ItemsControl>

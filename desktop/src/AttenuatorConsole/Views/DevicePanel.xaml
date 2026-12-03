@@ -15,7 +15,7 @@
       <Setter Property="BorderThickness" Value="2"/>
       <Setter Property="Background" Value="{StaticResource Field}"/>
       <Setter Property="FontWeight" Value="Bold"/>
-      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontSize" Value="12.5"/>
       <Setter Property="Padding" Value="10,0"/>
       <Setter Property="Height" Value="42"/>
       <Setter Property="HorizontalContentAlignment" Value="Left"/>
@@ -319,7 +319,7 @@
                       </StackPanel>
                     </Button>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="6,0,0,0" VerticalAlignment="Center">
-                      <TextBox Style="{StaticResource Num}" Width="64" Height="32" Text="{Binding StepsText, UpdateSourceTrigger=LostFocus}"
+                      <TextBox Style="{StaticResource Num}" Width="60" Height="32" Text="{Binding StepsText, UpdateSourceTrigger=LostFocus}"
                                KeyDown="Commit_KeyDown"/>
                     </StackPanel>
                   </Grid>
