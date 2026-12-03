@@ -1,11 +1,31 @@
 # Attenuator Console
 
-[![Download ZIP](https://img.shields.io/badge/⬇_Download-AttenuatorConsole.zip-2ea44f?style=for-the-badge)](https://github.com/bangbeoo/attctrl/releases/latest/download/AttenuatorConsole.zip)
+[![Download Windows app](https://img.shields.io/badge/⬇_Windows_10%2F11-AttenuatorConsole--Windows.zip-0078D4?style=for-the-badge)](https://github.com/bangbeoo/attctrl/releases/latest/download/AttenuatorConsole-Windows.zip)
+[![Download web version](https://img.shields.io/badge/⬇_Web-AttenuatorConsole.zip-2ea44f?style=for-the-badge)](https://github.com/bangbeoo/attctrl/releases/latest/download/AttenuatorConsole.zip)
 &nbsp;[All releases](https://github.com/bangbeoo/attctrl/releases)
 
-**Quick start:** download the ZIP → extract → double-click **`Start Attenuator Console.bat`** (opens in Chrome/Edge).
-**Bắt đầu nhanh:** tải ZIP → giải nén → nhấp đúp **`Start Attenuator Console.bat`** (mở bằng Chrome/Edge).
+**Windows app (recommended):** download `AttenuatorConsole-Windows.zip` → extract → run **`AttenuatorConsole.exe`**. No installation, no .NET runtime needed.
+**Ứng dụng Windows (khuyên dùng):** tải `AttenuatorConsole-Windows.zip` → giải nén → chạy **`AttenuatorConsole.exe`**. Không cần cài đặt, không cần .NET.
 
+**Web version:** download the ZIP → extract → double-click **`Start Attenuator Console.bat`** (opens in Chrome/Edge).
+**Bản web:** tải ZIP → giải nén → nhấp đúp **`Start Attenuator Console.bat`** (mở bằng Chrome/Edge).
+
+## Ứng dụng Windows (C# / WPF) — `desktop/`
+Bản C# chạy native trên Windows 10/11, cùng chức năng với bản web:
+- Chọn cổng theo **tên COM thật** (`COM3 — USB Serial Port`), nút ⟳ làm mới danh sách cổng.
+- Tự lưu cấu hình vào `%AppData%\AttenuatorConsole\autosave.xml`; **💾 Save XML** (Ctrl+S, Ctrl+Shift+S = Save as) / **📂 Open XML** (Ctrl+O) dùng **cùng định dạng XML** với bản web. Có thể mở file XML bằng cách kéo vào `AttenuatorConsole.exe` hoặc chạy `AttenuatorConsole.exe config.xml`.
+- File XML từ bản web mở được trực tiếp; riêng cổng (bản web lưu dạng `0403:6001#0`) cần chọn lại COMx một lần.
+- F11 = toàn màn hình. Thanh tiêu đề tối theo Windows 11.
+
+Build từ mã nguồn (cần .NET SDK 10):
+```
+cd desktop
+dotnet test tests/AttenuatorConsole.Tests
+dotnet publish src/AttenuatorConsole -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish
+```
+Cấu trúc: `AttenuatorConsole.Core` (giao thức ACM, hàng đợi lệnh, mô phỏng, XML, chuỗi EN/VI — có unit test), `AttenuatorConsole` (giao diện WPF). Workflow `desktop.yml` build + test + chụp ảnh giao diện trên Windows mỗi lần push.
+
+## Bản web
 Web app chạy local (một file HTML duy nhất) để điều khiển nhiều **Attenuator Control Module (ACM)** qua cổng COM, mỗi cổng COM một thiết bị.
 
 Giao diện song ngữ **English (mặc định) / Tiếng Việt**: chuyển bằng nút **EN | VI** trên thanh trên cùng.
@@ -18,9 +38,9 @@ Giao diện song ngữ **English (mặc định) / Tiếng Việt**: chuyển b�
 Nhấp đúp **`Start Attenuator Console.bat`**: app mở trong cửa sổ riêng của Chrome (nếu có) hoặc Edge. Cũng có thể mở trực tiếp `index.html` bằng Chrome/Edge. Không cần cài đặt hay chạy server.
 
 ## Phát hành bản mới
-Mỗi lần push lên `main`, GitHub Actions đọc số phiên bản trong `index.html` (`<small>v0.6</small>`), đóng gói `AttenuatorConsole.zip` và đưa lên Release cùng tên:
-- **Đổi số phiên bản** (ví dụ `v0.7`) → tạo Release mới, nút Download ở trên tự trỏ tới bản mới nhất.
-- **Giữ nguyên số phiên bản** → chỉ thay file ZIP của Release hiện tại.
+Mỗi lần push lên `main`, GitHub Actions đọc số phiên bản trong `index.html` (`<small>v0.7</small>`), build ứng dụng Windows, đóng gói `AttenuatorConsole.zip` + `AttenuatorConsole-Windows.zip` và đưa lên Release cùng tên:
+- **Đổi số phiên bản** (ví dụ `v0.8`) → tạo Release mới, nút Download ở trên tự trỏ tới bản mới nhất.
+- **Giữ nguyên số phiên bản** → chỉ thay các file ZIP của Release hiện tại.
 
 Lần đầu trên mỗi máy, ở ô **COM port** của từng thiết bị chọn **"➕ Add new port…"** (VI: "➕ Thêm cổng mới…") rồi chọn đúng COMx trong hộp thoại của trình duyệt. Trình duyệt sẽ nhớ quyền truy cập cho những lần sau.
 

@@ -12,6 +12,7 @@ on:
       - 'config.example.xml'
       - 'README.md'
       - 'Start Attenuator Console.bat'
+      - 'desktop/**'
       - '.github/workflows/release.yml'
   workflow_dispatch:
 
@@ -23,10 +24,41 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Test
+        run: dotnet test desktop/tests/AttenuatorConsole.Tests -c Release
+      - name: Publish single-file exe
+        run: >
+          dotnet publish desktop/src/AttenuatorConsole -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
+          -o dist/AttenuatorConsole-Windows
+      - name: Zip
+        shell: pwsh
+        run: |
+          Copy-Item config.example.xml dist/AttenuatorConsole-Windows/
+          Remove-Item dist/AttenuatorConsole-Windows/*.pdb -ErrorAction SilentlyContinue
+          Compress-Archive -Path dist/AttenuatorConsole-Windows -DestinationPath dist/AttenuatorConsole-Windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-zip
+          path: dist/AttenuatorConsole-Windows.zip
+
   release:
+    needs: windows
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-zip
+          path: dist
 
       - name: Read version
         id: ver
@@ -49,14 +81,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.ver.outputs.tag }}
         run: |
-          NOTES="Download **AttenuatorConsole.zip**, extract, then double-click **Start Attenuator Console.bat** (or open index.html in Chrome/Edge).
+          NOTES="**Windows 10/11 app (recommended):** download **AttenuatorConsole-Windows.zip**, extract, run **AttenuatorConsole.exe** (no installation, no .NET needed).
+          **Web version:** download **AttenuatorConsole.zip**, extract, double-click **Start Attenuator Console.bat** (Chrome/Edge).
 
-          Tải **AttenuatorConsole.zip**, giải nén, rồi nhấp đúp **Start Attenuator Console.bat** (hoặc mở index.html bằng Chrome/Edge)."
+          **Ứng dụng Windows 10/11 (khuyên dùng):** tải **AttenuatorConsole-Windows.zip**, giải nén, chạy **AttenuatorConsole.exe** (không cần cài đặt, không cần .NET).
+          **Bản web:** tải **AttenuatorConsole.zip**, giải nén, nhấp đúp **Start Attenuator Console.bat** (Chrome/Edge)."
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/AttenuatorConsole.zip --clobber
+            gh release upload "$TAG" dist/AttenuatorConsole.zip dist/AttenuatorConsole-Windows.zip --clobber
+            gh release edit "$TAG" --notes "$NOTES"
             echo "Updated ZIP of existing release $TAG"
           else
-            gh release create "$TAG" dist/AttenuatorConsole.zip --target "$GITHUB_SHA" \
+            gh release create "$TAG" dist/AttenuatorConsole.zip dist/AttenuatorConsole-Windows.zip --target "$GITHUB_SHA" \
               --title "Attenuator Console $TAG" --notes "$NOTES" --latest
             echo "Created release $TAG"
           fi
