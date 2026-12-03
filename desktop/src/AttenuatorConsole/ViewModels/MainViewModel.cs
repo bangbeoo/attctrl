@@ -61,6 +61,7 @@ public sealed class MainViewModel : ObservableObject
     }
 
     public bool Persist { get; }
+    internal bool RefreshingPorts { get; private set; }
     public ProtocolSettings Protocol { get; private set; } = new();
     public ObservableCollection<DeviceViewModel> Devices { get; } = [];
     /// <summary>Devices + the add tile (when the last row has room).</summary>
@@ -206,8 +207,13 @@ public sealed class MainViewModel : ObservableObject
         foreach (var name in Devices.Select(d => d.Config.Port).Concat(extra))
             if (!string.IsNullOrEmpty(name) && !list.Any(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
                 list.Add(new PortItem(name, name + "  (?)"));
-        Ports.Clear();
-        foreach (var p in list) Ports.Add(p);
+        RefreshingPorts = true;
+        try
+        {
+            Ports.Clear();
+            foreach (var p in list) Ports.Add(p);
+        }
+        finally { RefreshingPorts = false; }
         foreach (var d in Devices) d.SyncPortFromConfig();
     }
 

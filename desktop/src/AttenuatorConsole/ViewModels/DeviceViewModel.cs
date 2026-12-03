@@ -157,6 +157,8 @@ public sealed class DeviceViewModel : ObservableObject, IDisposable
         get => _port;
         set
         {
+            // the ComboBox pushes null while the port list is being rebuilt: keep the configured port
+            if (value == null && Main.RefreshingPorts) return;
             if (!Set(ref _port, value)) return;
             var name = value?.Name ?? "";
             if (Config.Port != name) { Config.Port = name; ConfigChanged(); }
