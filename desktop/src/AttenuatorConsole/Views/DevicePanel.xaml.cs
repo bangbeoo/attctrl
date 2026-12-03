@@ -2,6 +2,8 @@ using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
 using AttenuatorConsole.ViewModels;
 
 namespace AttenuatorConsole.Views;
@@ -39,9 +41,26 @@ public partial class DevicePanel : UserControl
         if (e.Action == NotifyCollectionChangedAction.Add) ScrollLogToEnd();
     }
 
+    private bool _scrollPending;
+
+    /// <summary>
+    /// Scroll to the newest line once the UI is idle. ScrollIntoView forces a synchronous layout,
+    /// so calling it for every line (inside layout / dispatcher callbacks) can recurse; coalesce instead.
+    /// </summary>
     private void ScrollLogToEnd()
     {
-        if (LogList.Items.Count > 0) LogList.ScrollIntoView(LogList.Items[^1]);
+        if (_scrollPending) return;
+        _scrollPending = true;
+        Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, () =>
+        {
+            _scrollPending = false;
+            if (!IsLoaded || LogList.Items.Count == 0) return;
+            if (VisualTreeHelper.GetChildrenCount(LogList) > 0 &&
+                VisualTreeHelper.GetChild(LogList, 0) is Border b && b.Child is ScrollViewer sv)
+                sv.ScrollToEnd();
+            else
+                LogList.ScrollIntoView(LogList.Items[^1]);
+        });
     }
 
     private void Arrange()
