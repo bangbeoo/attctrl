@@ -33,8 +33,9 @@ jobs:
 
       - name: Render screenshots (demo mode)
         run: |
-          $p = Start-Process -FilePath ../out/AttenuatorConsole/AttenuatorConsole.exe -ArgumentList '--screenshot', "$PWD/../shots" -PassThru -Wait
-          Get-ChildItem ../shots
+          $p = Start-Process -FilePath ../out/AttenuatorConsole/AttenuatorConsole.exe -ArgumentList '--screenshot', "$PWD/../shots" -PassThru -Wait -RedirectStandardError ../stderr.txt -RedirectStandardOutput ../stdout.txt
+          if (Test-Path ../stderr.txt) { Get-Content ../stderr.txt -TotalCount 120 }
+          if (Test-Path ../shots) { Get-ChildItem ../shots }
           if (Test-Path ../shots/error.txt) { Get-Content ../shots/error.txt }
           if (Test-Path ../shots/log-line1.txt) { Get-Content ../shots/log-line1.txt }
           if ($p.ExitCode -ne 0) { throw "screenshot run failed: exit $($p.ExitCode)" }
