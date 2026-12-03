@@ -16,8 +16,6 @@
         <Grid.Resources>
           <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
             <Setter Property="Margin" Value="0,0,0,8"/>
-            <Setter Property="DisplayMemberPath" Value="Value"/>
-            <Setter Property="SelectedValuePath" Value="Key"/>
           </Style>
           <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
             <Setter Property="VerticalAlignment" Value="Center"/>

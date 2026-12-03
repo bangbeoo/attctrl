@@ -16,6 +16,11 @@ public partial class SettingsWindow : Window
         WindowChrome11.ApplyDark(this);
         Title = Loc.T("settingsTitle", d.Name);
 
+        foreach (var cb in new[] { DataBits, Parity, StopBits, Flow })
+        {
+            cb.DisplayMemberPath = "Value";
+            cb.SelectedValuePath = "Key";
+        }
         DataBits.ItemsSource = new[] { Kv(7, "7"), Kv(8, "8") };
         Parity.ItemsSource = new[] { Kv("none", Loc.T("parityNone")), Kv("even", Loc.T("parityEven")), Kv("odd", Loc.T("parityOdd")) };
         StopBits.ItemsSource = new[] { Kv(1, "1"), Kv(2, "2") };
